@@ -1,7 +1,7 @@
 import Soundpad, { type Sound } from "soundpad.js";
 import fs from "fs";
 import fsP from "fs/promises";
-import readline from "readline";
+import { findCs2InstallDir } from "./steam";
 
 const soundpad = new Soundpad();
 const startTime = new Date().getTime();
@@ -76,7 +76,7 @@ async function tailFileForever(filePath: string): Promise<never> {
   }
 }
 
-async function writeCfg(sounds: Sound[]) {
+async function writeCfg(sounds: Sound[], cs2: string) {
   const output = sounds.reduce((p, sound) => {
     const tag = sound.tag.toLowerCase().replace(/[^a-z]/, "");
     return (
@@ -85,20 +85,20 @@ async function writeCfg(sounds: Sound[]) {
       "\r\n"
     );
   }, "");
-  await fsP.writeFile(
-    "E:\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\slam.cfg",
-    output,
-  );
+  await fsP.writeFile(`${cs2}\\game\\csgo\\cfg\\slam.cfg`, output);
 }
 
 async function run() {
+  const cs2 = findCs2InstallDir();
+  if (!cs2) {
+    console.log("can't find cs2");
+    process.exit(1);
+  }
   await soundpad.connect();
   console.log("Connected to soundpad");
 
-  await writeCfg(await soundpad.getSoundListJSON());
-  tailFileForever(
-    "E:\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\console.log",
-  );
+  await writeCfg(await soundpad.getSoundListJSON(), cs2);
+  tailFileForever(`${cs2}\\game\\csgo\\console.log`);
 }
 
 run();
