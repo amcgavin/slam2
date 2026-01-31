@@ -11,7 +11,8 @@
     "build": "tsc",
     "build:exe": "npm run build && pkg . --targets node18-win-x64 --output build/my-app.exe",
     "start": "node dist/index.js",
-    "dev": "ts-node src/index.ts"
+    "dev": "ts-node src/index.ts",
+    "prettier": "prettier --write src"
   },
   "pkg": {
     "assets": [
@@ -28,5 +29,8 @@
     "rimraf": "^5.0.5",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "soundpad.js": "^2.6.2"
   }
 }
